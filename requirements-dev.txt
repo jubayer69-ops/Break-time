@@ -1,0 +1,4 @@
+# Development-only dependencies. The app itself uses the standard library only.
+pytest>=7.4
+ruff>=0.5
+pyinstaller>=6.0
