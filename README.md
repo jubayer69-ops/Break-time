@@ -46,7 +46,8 @@ The control panel that stays out of the way until you need it:
   (reminders inside lunch shift to the end of lunch), mid-day launches compute
   the correct next reminder, and outside working hours the app idles quietly.
 - **Control panel** - next reminder, live countdown, Pause/Resume,
-  meeting mode (30 or 60 minutes) and Quit.
+  meeting mode (30 or 60 minutes) and Quit. Closing the window only minimises it,
+  so the timer keeps running; `Quit` is the real exit.
 - **Auditable** - every reminder and action is appended to a local CSV, and a
   daily summary (breaks taken vs total) is written at `END_TIME`.
 - **Stdlib only** - no runtime dependencies at all.
@@ -112,6 +113,7 @@ break-timer --windowed      # large window instead of a full-screen overlay
 | `--lunch 13:00-14:00` | Override the lunch window. |
 | `--no-sound` | Mute the alert beep. |
 | `--windowed` | Do not go full-screen (also handy on tiny screens). |
+| `--minimized` | Start with the control panel minimised to the taskbar. |
 | `--help` | Show the full help text. |
 
 ## Configuration

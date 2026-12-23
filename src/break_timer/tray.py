@@ -94,7 +94,7 @@ class ControlPanel:
 
         tk.Label(
             self._root,
-            text=f"Tip: hold Esc for 3 s inside the overlay to exit.\n"
+            text=f"Closing this window minimises it - Quit exits.\n"
             f"Break {self._config.break_min} min - snooze {self._config.snooze_min} "
             f"min x{self._config.max_snoozes}",
             font=("Helvetica", 9),

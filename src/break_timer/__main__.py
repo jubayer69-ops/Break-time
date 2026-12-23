@@ -54,6 +54,9 @@ def build_parser() -> argparse.ArgumentParser:
     overrides.add_argument(
         "--windowed", action="store_true", help="use a large window instead of fullscreen"
     )
+    parser.add_argument(
+        "--minimized", action="store_true", help="start with the control panel minimised"
+    )
     return parser
 
 
@@ -133,7 +136,7 @@ class BreakTimerApp:
             f"{format_time(config.start_time)}-{format_time(config.end_time)} "
             f"every {config.interval_min} min, workdays {'/'.join(config.weekday_names())}",
         )
-        root.protocol("WM_DELETE_WINDOW", self.quit)
+        root.protocol("WM_DELETE_WINDOW", self.hide_window)
         root.after(self.TICK_MS, self._tick)
 
     # -- main loop --------------------------------------------------------- #
@@ -228,6 +231,12 @@ class BreakTimerApp:
         self.logger.log("reminder", "alert shown")
         self.overlay.show(self._snoozes_left)
 
+    def hide_window(self) -> None:
+        """Minimise the control panel instead of quitting; Quit really exits."""
+        self.logger.log("hidden", "panel minimised")
+        with contextlib.suppress(tk.TclError):
+            self.root.iconify()
+
     def toggle_pause(self) -> None:
         """Pause or resume the schedule from the control panel."""
         self._paused = not self._paused
@@ -303,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
     app = BreakTimerApp(root, config)
     if args.test:
         root.after(400, app.fire_now)
+    if args.minimized:
+        root.after(200, app.hide_window)
     app.run()
     return 0
 

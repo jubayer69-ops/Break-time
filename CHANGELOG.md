@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
+### Changed
+
+- Closing the control panel now minimises it instead of quitting, so a stray
+  click on the window close button can no longer stop the timer. The `Quit`
+  button remains the explicit exit.
+
+### Added
+
+- `--minimized` flag to start with the control panel minimised to the taskbar.
+
 ## [0.1.0] - 2026-01-01
 
 ### Added
@@ -33,5 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI (Windows, macOS, Ubuntu x Python 3.10-3.12) and a release
   workflow that builds a Windows `.exe` with PyInstaller on every `v*` tag.
 
-[Unreleased]: https://github.com/jubayer69-ops/Break-time/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jubayer69-ops/Break-time/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/jubayer69-ops/Break-time/releases/tag/v0.1.1
 [0.1.0]: https://github.com/jubayer69-ops/Break-time/releases/tag/v0.1.0
