@@ -17,12 +17,17 @@ jobs:
   test:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
+    # macOS runners are often unavailable on new/free GitHub accounts: the job
+    # sits in the queue for 15 minutes and is cancelled without ever starting.
+    # That must not paint the whole pipeline red, so macOS is allowed to be
+    # skipped by the queue. Remove `continue-on-error` once your account has
+    # reliable macOS runners.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
         python: ["3.10", "3.11", "3.12"]
-
     steps:
       - uses: actions/checkout@v4
 
