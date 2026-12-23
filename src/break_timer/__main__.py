@@ -13,6 +13,7 @@ import contextlib
 import sys
 import tkinter as tk
 from datetime import datetime, timedelta
+from tkinter import messagebox
 from typing import Any
 
 from break_timer import __version__
@@ -116,7 +117,7 @@ class BreakTimerApp:
             config,
             on_toggle_pause=self.toggle_pause,
             on_meeting=self.meeting_mode,
-            on_quit=self.quit,
+            on_quit=self.request_quit,
         )
         self.overlay = BreakOverlay(
             root,
@@ -233,6 +234,7 @@ class BreakTimerApp:
 
     def hide_window(self) -> None:
         """Minimise the control panel instead of quitting; Quit really exits."""
+        self.panel.save_position()
         self.logger.log("hidden", "panel minimised")
         with contextlib.suppress(tk.TclError):
             self.root.iconify()
@@ -257,6 +259,18 @@ class BreakTimerApp:
         self._pending = None
         self.logger.log("meeting_mode", f"paused for {minutes} min")
         self._refresh_panel(now)
+
+    def request_quit(self) -> None:
+        """Ask before stopping the timer, so a stray click cannot kill it."""
+        answer = messagebox.askyesno(
+            "break-timer",
+            "Stop the break timer?\n\nNo reminders will fire until you start it again.",
+            parent=self.root,
+        )
+        if not answer:
+            self.logger.log("quit_cancelled", "user kept the timer running")
+            return
+        self.quit()
 
     def quit(self) -> None:
         """Log and close the application."""

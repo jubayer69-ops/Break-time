@@ -66,6 +66,11 @@ def default_config_path() -> Path:
     return user_data_dir() / "config.json"
 
 
+def state_path() -> Path:
+    """Return the file that remembers small UI details (window position)."""
+    return user_data_dir() / "state.json"
+
+
 def log_dir() -> Path:
     """Return the directory that holds the activity CSV."""
     return user_data_dir()
@@ -325,6 +330,25 @@ def save_config(config: Config, path: Path | str | None = None) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(config.to_dict(), indent=2) + "\n", encoding="utf-8")
     return target
+
+
+def load_state(path: Path | str | None = None) -> dict[str, Any]:
+    """Read the UI state file; a missing or broken file is an empty state."""
+    target = Path(path) if path is not None else state_path()
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return dict(raw) if isinstance(raw, dict) else {}
+
+
+def save_state(state: Mapping[str, Any], path: Path | str | None = None) -> None:
+    """Persist the UI state, staying silent when the disk is read-only."""
+    target = Path(path) if path is not None else state_path()
+    with contextlib.suppress(OSError):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        payload = json.dumps(dict(state), indent=2) + "\n"
+        target.write_text(payload, encoding="utf-8")
 
 
 def load_config(path: Path | str | None = None) -> Config:

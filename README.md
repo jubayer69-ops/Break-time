@@ -47,7 +47,8 @@ The control panel that stays out of the way until you need it:
   the correct next reminder, and outside working hours the app idles quietly.
 - **Control panel** - next reminder, live countdown, Pause/Resume,
   meeting mode (30 or 60 minutes) and Quit. Closing the window only minimises it,
-  so the timer keeps running; `Quit` is the real exit.
+  so the timer keeps running, `Quit` asks for confirmation, and the panel
+  reopens wherever you last dragged it.
 - **Auditable** - every reminder and action is appended to a local CSV, and a
   daily summary (breaks taken vs total) is written at `END_TIME`.
 - **Stdlib only** - no runtime dependencies at all.

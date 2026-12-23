@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
+### Added
+
+- The control panel reopens wherever you last dragged it (remembered in
+  `state.json` in the user data folder, clamped to the visible screen so it can
+  never come back off-screen).
+- `Quit` now asks for confirmation before stopping the timer, so an accidental
+  click cannot silently end the day's reminders. The Esc-held emergency exit
+  still closes instantly.
+
 ## [0.1.1] - 2026-12-23
 
 ### Changed
@@ -45,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI (Windows, macOS, Ubuntu x Python 3.10-3.12) and a release
   workflow that builds a Windows `.exe` with PyInstaller on every `v*` tag.
 
-[Unreleased]: https://github.com/jubayer69-ops/Break-time/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/jubayer69-ops/Break-time/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/jubayer69-ops/Break-time/releases/tag/v0.1.2
 [0.1.1]: https://github.com/jubayer69-ops/Break-time/releases/tag/v0.1.1
 [0.1.0]: https://github.com/jubayer69-ops/Break-time/releases/tag/v0.1.0

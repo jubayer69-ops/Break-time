@@ -36,6 +36,7 @@ coverage.xml
 # Local runtime artefacts (never committed - they live in the user data folder)
 config.json
 events.csv
+state.json
 *.log
 logs/
 

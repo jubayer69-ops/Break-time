@@ -12,7 +12,7 @@ import contextlib
 import tkinter as tk
 from collections.abc import Callable
 
-from .config import Config, format_time
+from .config import Config, format_time, load_state, save_state
 
 BG = "#1f2430"
 CARD = "#272d3b"
@@ -20,6 +20,10 @@ FG = "#e6edf3"
 MUTED = "#9aa4b2"
 ACCENT = "#4cc2ff"
 DANGER = "#ef6f6c"
+
+#: Panel size, and where it sits the very first time.
+DEFAULT_SIZE = (448, 344)
+DEFAULT_POSITION = (40, 40)
 
 
 class ControlPanel:
@@ -40,14 +44,48 @@ class ControlPanel:
         self._on_meeting = on_meeting
         self._on_quit = on_quit
         self._paused = False
+        self._save_job: str | None = None
 
         root.title("break-timer")
         root.configure(bg=BG)
         root.resizable(False, False)
-        root.geometry("448x344+40+40")
+        root.geometry(self._initial_geometry())
         with contextlib.suppress(tk.TclError):  # some WMs ignore -topmost
             root.attributes("-topmost", True)
+        root.bind("<Configure>", self._on_configure)
         self._build()
+
+    # -- window position memory ------------------------------------------- #
+    def _initial_geometry(self) -> str:
+        """Place the panel where it was last left, or at the default spot."""
+        width, height = DEFAULT_SIZE
+        state = load_state()
+        x, y = state.get("window_x"), state.get("window_y")
+        if not isinstance(x, int) or not isinstance(y, int):
+            x, y = DEFAULT_POSITION
+        max_x = max(0, self._root.winfo_screenwidth() - width)
+        max_y = max(0, self._root.winfo_screenheight() - height)
+        return f"{width}x{height}+{min(max(0, x), max_x)}+{min(max(0, y), max_y)}"
+
+    def _on_configure(self, event: tk.Event) -> None:
+        """Debounce geometry changes so dragging writes the file once."""
+        if event.widget is not self._root:
+            return
+        if self._save_job is not None:
+            with contextlib.suppress(tk.TclError):
+                self._root.after_cancel(self._save_job)
+        self._save_job = self._root.after(800, self.save_position)
+
+    def save_position(self) -> None:
+        """Remember where the user parked the window (ignored while iconic)."""
+        self._save_job = None
+        with contextlib.suppress(tk.TclError):
+            if self._root.state() != "normal":
+                return
+            x, y = self._root.winfo_x(), self._root.winfo_y()
+            if x < -10000 or y < -10000:  # Windows reports -32000 while iconic
+                return
+            save_state({"window_x": x, "window_y": y})
 
     # -- construction ------------------------------------------------------ #
     def _build(self) -> None:

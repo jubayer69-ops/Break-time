@@ -14,9 +14,12 @@ from break_timer.config import (
     default_config_path,
     format_time,
     load_config,
+    load_state,
     parse_time,
     parse_workdays,
     save_config,
+    save_state,
+    state_path,
     user_data_dir,
 )
 
@@ -162,3 +165,25 @@ def test_user_data_dir_is_outside_the_repository() -> None:
     assert path.is_absolute()
     assert "break-timer" in str(path)
     assert default_config_path().name == "config.json"
+
+
+def test_state_round_trip(tmp_path: Path) -> None:
+    """The remembered window position survives a restart."""
+    path = tmp_path / "state.json"
+    save_state({"window_x": 312, "window_y": 208}, path)
+    assert load_state(path) == {"window_x": 312, "window_y": 208}
+
+
+def test_state_missing_blank_or_broken_is_empty(tmp_path: Path) -> None:
+    """A missing, corrupt or wrongly-typed state file must never raise."""
+    path = tmp_path / "state.json"
+    assert load_state(path) == {}
+    path.write_text("{oops", encoding="utf-8")
+    assert load_state(path) == {}
+    path.write_text("[1, 2, 3]", encoding="utf-8")
+    assert load_state(path) == {}
+
+
+def test_state_path_lives_beside_the_config() -> None:
+    assert state_path().name == "state.json"
+    assert state_path().parent == user_data_dir()
