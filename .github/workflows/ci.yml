@@ -17,17 +17,48 @@ jobs:
   test:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    # macOS runners are often unavailable on new/free GitHub accounts: the job
-    # sits in the queue for 15 minutes and is cancelled without ever starting.
-    # That must not paint the whole pipeline red, so macOS is allowed to be
-    # skipped by the queue. Remove `continue-on-error` once your account has
-    # reliable macOS runners.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
         python: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Ruff lint
+        run: python -m ruff check .
+
+      - name: Ruff format check
+        run: python -m ruff format --check .
+
+      - name: Run tests
+        run: python -m pytest
+
+  # macOS is supported, but free-tier macOS runners are frequently queued for
+  # longer than GitHub's 15 minute job-acquisition timeout, and a "cancelled"
+  # job fails the run even with `continue-on-error`. Keeping macOS on the
+  # on-demand path means a busy runner pool can never turn the badge red.
+  macOS:
+    name: macos-latest / Python ${{ matrix.python }}
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+
     steps:
       - uses: actions/checkout@v4
 

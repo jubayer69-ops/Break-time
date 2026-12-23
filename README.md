@@ -192,6 +192,11 @@ ruff check .          # lint
 ruff format --check . # formatting
 ```
 
+CI runs Windows and Linux on every push, and macOS on demand (*Actions* ->
+*CI* -> *Run workflow*): free-tier macOS runners are often queued past
+GitHub's 15 minute job timeout, and a cancelled job would otherwise paint the
+badge red for reasons that have nothing to do with the code.
+
 The scheduler is pure logic with an injectable clock, so tests never wait for
 real time:
 
